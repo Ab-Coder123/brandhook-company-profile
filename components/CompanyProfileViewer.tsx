@@ -15,6 +15,9 @@ import { ProfileThumbGrid } from "@/components/ProfileThumbGrid";
 
 const DEFAULT_TOTAL_SLIDES = 112;
 const STREAM_PDF_URL = "/api/pdf";
+const TOTAL_PDF_BYTES = 137037968;
+const INITIAL_CHUNK_BYTES = 262144;
+const RANGE_STEP_BYTES = 1048576;
 const ORIGINAL_PDF_URL =
   "https://github.com/Ab-Coder123/brandhook-company-profile/releases/download/v1.0.0/Company_Profile_Linearized.pdf";
 const WHATSAPP_URL = "https://wa.me/201033000086";
@@ -60,8 +63,51 @@ export function CompanyProfileViewer() {
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
+        // Fetch initial 256 KB via explicit HTTP Range so we never trigger a 307 full-file redirect
+        const initRes = await fetch(STREAM_PDF_URL, {
+          headers: { Range: `bytes=0-${INITIAL_CHUNK_BYTES - 1}` },
+        });
+        if (!initRes.ok) {
+          throw new Error(`PDF stream init failed (${initRes.status})`);
+        }
+        const initBytes = new Uint8Array(await initRes.arrayBuffer());
+
+        class SameOriginRangeTransport extends pdfjs.PDFDataRangeTransport {
+          override requestDataRange(begin: number, end: number) {
+            void (async () => {
+              let offset = begin;
+              while (offset < end && !cancelled) {
+                const chunkEnd = Math.min(end - 1, offset + RANGE_STEP_BYTES - 1);
+                try {
+                  const res = await fetch(STREAM_PDF_URL, {
+                    headers: { Range: `bytes=${offset}-${chunkEnd}` },
+                  });
+                  if (!res.ok) {
+                    throw new Error(`Range ${offset}-${chunkEnd} failed (${res.status})`);
+                  }
+                  const bytes = new Uint8Array(await res.arrayBuffer());
+                  if (!cancelled) {
+                    this.onDataRange(offset, bytes);
+                  }
+                  offset += bytes.byteLength;
+                  if (bytes.byteLength === 0) break;
+                } catch (err) {
+                  if (!cancelled) {
+                    setLoadError(
+                      err instanceof Error ? err.message : "Failed to stream PDF range"
+                    );
+                  }
+                  break;
+                }
+              }
+            })();
+          }
+        }
+
+        const transport = new SameOriginRangeTransport(TOTAL_PDF_BYTES, initBytes, false);
+
         const loadingTask = pdfjs.getDocument({
-          url: STREAM_PDF_URL,
+          range: transport,
           rangeChunkSize: 524288,
           disableAutoFetch: true,
           disableStream: true,
