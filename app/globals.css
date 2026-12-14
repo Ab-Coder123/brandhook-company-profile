@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #050508;
+  --color-surface: #12131c;
+  --color-surface-elevated: #1a1c2b;
+  --color-hook-indigo: #4f5dff;
+  --color-hook-indigo-bright: #7380ff;
+  --color-hook-orange: #ff6b1a;
+  --color-hook-orange-bright: #ff8c47;
+  --color-ink-primary: #f5f4f8;
+  --color-ink-secondary: #e4e1e8;
+  --color-ink-muted: #9a98a6;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --color-border-indigo: rgba(79, 93, 255, 0.45);
+  --color-border-orange: rgba(255, 107, 26, 0.45);
+}
+
+:root {
+  --bh-indigo: #4f5dff;
+  --bh-violet: #7b4dff;
+  --bh-orange: #ff6b1a;
+  --bh-void: #050508;
+  --bh-surface: #12131c;
+  --bh-glass: rgba(18, 19, 28, 0.72);
+  --bh-glass-strong: rgba(5, 5, 8, 0.88);
+  --bh-glow-indigo: 0 0 28px rgba(79, 93, 255, 0.42);
+  --bh-glow-orange: 0 0 28px rgba(255, 107, 26, 0.45);
+  --bh-glow-dual: 0 0 36px rgba(79, 93, 255, 0.35),
+    0 0 48px rgba(255, 107, 26, 0.28);
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bh-void);
+    color: #e4e1e8;
+    font-family: var(--font-inter), sans-serif;
+    overscroll-behavior: none;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(255, 107, 26, 0.32);
+    color: #f5f4f8;
+  }
+}
+
+.bh-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(0.85rem, 2.5vw, 2.5rem);
+}
+
+.bh-glass-strong {
+  background: var(--bh-glass-strong);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.bh-gradient-text {
+  background: linear-gradient(135deg, #4f5dff 0%, #7b4dff 50%, #ff6b1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bh-glow-orange {
+  box-shadow: var(--bh-glow-orange);
+}
+
+.bh-glow-dual {
+  box-shadow: var(--bh-glow-dual);
+}
+
+.font-display {
+  font-family: var(--font-montserrat), var(--font-inter), sans-serif;
+}
+
+.font-heading {
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+}
